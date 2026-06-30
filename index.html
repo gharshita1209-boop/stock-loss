@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indian Indices Stop Loss Calculator</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;display:flex;justify-content:center;padding:30px}
+.card{background:#1e293b;padding:25px;border-radius:16px;max-width:700px;width:100%;box-shadow:0 0 20px #0006}
+h2{text-align:center}label{display:block;margin-top:12px}
+input,select{width:100%;padding:10px;border-radius:8px;border:none;margin-top:4px;background:#334155;color:#fff}
+button{width:100%;padding:12px;margin-top:18px;background:#22c55e;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{margin-top:20px;background:#111827;padding:15px;border-radius:10px}
+.out div{padding:5px 0;border-bottom:1px solid #374151}
+</style></head><body>
+<div class="card">
+<h2>🇮🇳 Indian Indices Stop Loss Calculator</h2>
+<div class="grid">
+<div><label>Capital (₹)<input id=c value=100000 type=number></label></div>
+<div><label>Risk %<input id=r value=1 step=0.1 type=number></label></div>
+<div><label>Trade<select id=t><option>Long</option><option>Short</option></select></label></div>
+<div><label>Index<select id=i onchange="lot.value=this.value.split('|')[1]">
+<option value="NIFTY|75">NIFTY</option>
+<option value="BANKNIFTY|35">BANKNIFTY</option>
+<option value="FINNIFTY|65">FINNIFTY</option>
+<option value="MIDCPNIFTY|120">MIDCPNIFTY</option>
+<option value="SENSEX|20">SENSEX</option>
+</select></label></div>
+<div><label>Lot Size<input id=lot value=75 type=number></label></div>
+<div><label>Entry Price<input id=e value=25100 type=number></label></div>
+<div><label>Stop Loss<input id=s value=25050 type=number></label></div>
+<div><label>Risk:Reward<select id=rr><option>2</option><option>3</option><option>4</option></select></label></div>
+</div>
+<button onclick="calc()">Calculate</button>
+<div class="out" id=o></div>
+</div>
+<script>
+calc();
+function calc(){
+let cap=+c.value,risk=+r.value,entry=+e.value,sl=+s.value,ls=+lot.value,rrv=+rr.value;
+let riskAmt=cap*risk/100;
+let pts=Math.abs(entry-sl);
+if(pts<=0){o.innerHTML="Invalid stop loss.";return;}
+let riskLot=pts*ls;
+let lots=Math.floor(riskAmt/riskLot);
+let actual=lots*riskLot;
+let buffer=riskAmt-actual;
+let target=t.value=="Long"?entry+pts*rrv:entry-pts*rrv;
+let pnl=pts*rrv*ls*lots;
+let pos=entry*ls*lots;
+o.innerHTML=`
+<div>Risk Amount: ₹${riskAmt.toFixed(2)}</div>
+<div>Points Risk: ${pts.toFixed(2)}</div>
+<div>Risk Per Lot: ₹${riskLot.toFixed(2)}</div>
+<div>Recommended Lots: <b>${lots}</b></div>
+<div>Actual Risk: ₹${actual.toFixed(2)}</div>
+<div>Remaining Buffer: ₹${buffer.toFixed(2)}</div>
+<div>Target Price (1:${rrv}): ${target.toFixed(2)}</div>
+<div>Position Value: ₹${pos.toFixed(2)}</div>
+<div>Potential Profit: ₹${pnl.toFixed(2)}</div>`;
+}
+</script></body></html>
